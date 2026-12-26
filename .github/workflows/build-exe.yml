@@ -1,0 +1,39 @@
+name: BUILD EXE
+
+on:
+  workflow_dispatch:        # adds the "Run workflow" button in the Actions tab
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Locate project folder
+        shell: bash
+        run: |
+          f=$(find . -name build_exe.bat -not -path "./.venv/*" | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::build_exe.bat not found. Upload the extracted project files, not the zip."
+            exit 1
+          fi
+          echo "PROJECT=$(dirname "$f")" >> "$GITHUB_ENV"
+
+      - name: Build EXE
+        shell: cmd
+        run: |
+          cd /d "%PROJECT%"
+          call build_exe.bat
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelLedModuleSimulator-exe
+          path: ${{ env.PROJECT }}/dist/PixelLedModuleSimulator.exe
+          if-no-files-found: error
