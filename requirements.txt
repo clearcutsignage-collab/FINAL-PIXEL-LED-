@@ -1,0 +1,5 @@
+PyQt6
+numpy
+opencv-python-headless
+ezdxf
+pillow>=11.3
