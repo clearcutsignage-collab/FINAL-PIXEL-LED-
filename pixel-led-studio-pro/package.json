@@ -1,0 +1,24 @@
+{
+  "name": "pixel-led-studio-pro",
+  "version": "2.0.0",
+  "description": "Design and export pixel LED signage videos",
+  "author": "Pixel LED Studio Pro",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.pixelledstudio.pro",
+    "productName": "Pixel LED Studio Pro",
+    "files": ["*.html", "css/**", "js/**", "main.js"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "PixelLEDStudioPro-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "PixelLEDStudioPro-Portable-${version}.${ext}" }
+  }
+}

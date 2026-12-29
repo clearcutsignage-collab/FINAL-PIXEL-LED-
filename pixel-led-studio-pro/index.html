@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel LED Studio Pro</title><link rel="stylesheet" href="css/style.css"></head><body class="map">
+<header><h1>Pixel LED Studio Pro</h1>
+<select id="new"><option value="">New workspace…</option><option value="t1000">Single port (T-1000S)</option><option value="t8000">Multi port (T-8000)</option></select>
+<b id="info"></b><span class="gap"></span><a href="studio.html">Text studio</a>
+<button id="undo">Undo</button><button id="save">Save JSON</button><label class="btn">Load JSON<input type="file" id="load" accept=".json" hidden></label>
+<button id="video">Export video</button><button id="led" class="primary">Export .led (experimental)</button></header>
+<main><aside>
+<h2>DXF mapping</h2><label>Pitch (mm)<input type="number" id="pitch" value="15" min="1"></label><label>Count per path<input type="number" id="count" placeholder="use pitch" min="1"></label>
+<label class="btn">Import DXF<input type="file" id="dxf" accept=".dxf" hidden></label>
+<h2>Tools</h2><label>Tool<select id="tool"><option value="select">Select (Alt: lasso)</option><option value="add">Add pixel</option><option value="line">Draw line</option><option value="move">Move selected</option><option value="erase">Erase</option></select></label>
+<label>Select by path or group<select id="pick"></select></label>
+<h2>Wiring</h2><label><input type="checkbox" id="wiring" checked> Show data flow</label><label>Port<select id="port"></select></label>
+<button data-op="port">Move to port</button><button data-op="reverse">Reverse</button><button data-op="start">Start here</button><button data-op="first">Wire first</button><button data-op="last">Wire last</button><button data-op="delete">Delete</button>
+<h2>Groups</h2><label>Name<input id="gname" placeholder="Outer Border"></label><button data-op="group">Save selection as group</button>
+<h2>Controller</h2><label>Colour order<select id="order"><option>RGB</option><option>GRB</option><option>BRG</option></select></label><label>Chip (saved only)<select id="chip"><option>WS2811</option><option>TM1903</option><option>UCS1903</option></select></label><label>FPS<select id="fps"><option>25</option><option>30</option></select></label>
+</aside><section id="stage"><canvas id="view" width="1000" height="560"></canvas><p id="status" role="status"></p></section></main>
+<footer><div class="bar"><select id="prog"></select><button id="addprog">Add program</button><label>Length (s) <input type="number" id="len" min="1" max="120"></label>
+<button id="play">Play</button><label><input type="checkbox" id="loop" checked> Loop</label><input type="range" id="scrub" min="0" step="0.04" value="0"><output id="time"></output></div>
+<div class="bar"><select id="tgroup"></select><select id="fx"></select><input type="color" id="c1" value="#ff0040"><input type="color" id="c2" value="#0080ff"><button id="addtrack">Add track</button></div>
+<div id="tracks"></div></footer>
+<script type="module" src="js/app.js"></script></body></html>
