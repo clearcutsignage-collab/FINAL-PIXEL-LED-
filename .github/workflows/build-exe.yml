@@ -1,39 +1,51 @@
-name: BUILD EXE
+name: Build Windows EXE
 
 on:
-  workflow_dispatch:        # adds the "Run workflow" button in the Actions tab
   push:
-    branches: [main, master]
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          python-version: "3.12"
+          node-version: 24
 
-      - name: Locate project folder
-        shell: bash
+      - name: Find project folder
+        id: project
+        shell: pwsh
         run: |
-          f=$(find . -name build_exe.bat -not -path "./.venv/*" | head -n 1)
-          if [ -z "$f" ]; then
-            echo "::error::build_exe.bat not found. Upload the extracted project files, not the zip."
-            exit 1
-          fi
-          echo "PROJECT=$(dirname "$f")" >> "$GITHUB_ENV"
+          function Find-Project {
+            Get-ChildItem -Recurse -Filter package.json |
+              Where-Object { $_.FullName -notmatch 'node_modules' -and (Test-Path (Join-Path $_.DirectoryName 'main.js')) } |
+              Select-Object -First 1
+          }
+          $pkg = Find-Project
+          if (-not $pkg) {
+            Get-ChildItem -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath unzipped -Force }
+            $pkg = Find-Project
+          }
+          if (-not $pkg) {
+            Write-Host "Files in this repository:"
+            git ls-files
+            throw "No folder contains both package.json and main.js"
+          }
+          "dir=$($pkg.DirectoryName)" >> $env:GITHUB_OUTPUT
 
-      - name: Build EXE
-        shell: cmd
-        run: |
-          cd /d "%PROJECT%"
-          call build_exe.bat
+      - run: npm install
+        working-directory: ${{ steps.project.outputs.dir }}
+      - run: npm run dist
+        working-directory: ${{ steps.project.outputs.dir }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
-          name: PixelLedModuleSimulator-exe
-          path: ${{ env.PROJECT }}/dist/PixelLedModuleSimulator.exe
+          name: PixelLEDStudioPro-windows
+          path: ${{ steps.project.outputs.dir }}/dist/*.exe
           if-no-files-found: error
